@@ -59,6 +59,11 @@ func TestEvalOptions(t *testing.T) {
 			err = os.RemoveAll(subDir)
 			require.NoError(t, err)
 
+			if _, err = os.Getwd(); err == nil {
+				_ = os.Chdir(originalCwd)
+				t.Skip("os.Getwd does not fail after deleting the current working directory on this platform")
+			}
+
 			_, err = qjs.New()
 			_ = os.Chdir(originalCwd)
 			assert.Error(t, err)
