@@ -51,6 +51,14 @@ set_target_properties(qjswasm PROPERTIES
 )
 
 target_link_options(qjswasm PRIVATE 
+    "LINKER:--export=qjs_abi_version"
+    "LINKER:--export=qjs_abi_features"
+    "LINKER:--export=qjs_engine_name_ptr"
+    "LINKER:--export=qjs_engine_name_len"
+    "LINKER:--export=qjs_engine_version_ptr"
+    "LINKER:--export=qjs_engine_version_len"
+    "LINKER:--export=qjs_engine_name"
+    "LINKER:--export=qjs_engine_version"
     "LINKER:--export=js_std_await"
     "LINKER:--export=New_QJS"
     "LINKER:--export=New_QJSContext"

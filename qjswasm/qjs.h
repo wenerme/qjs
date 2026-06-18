@@ -54,6 +54,13 @@ typedef struct QJSRuntime
   JSContext *context;
 } QJSRuntime;
 
+#define QJS_ABI_VERSION 1
+#define QJS_ABI_FEATURE_WASI 1u
+#define QJS_ABI_FEATURE_GO_PROXY_IMPORT 2u
+#define QJS_ABI_FEATURE_QUICKJS_LIBC_MODULES 4u
+#define QJS_ABI_FEATURE_LEGACY_BRIDGE 8u
+#define QJS_ABI_FEATURES (QJS_ABI_FEATURE_WASI | QJS_ABI_FEATURE_GO_PROXY_IMPORT | QJS_ABI_FEATURE_QUICKJS_LIBC_MODULES | QJS_ABI_FEATURE_LEGACY_BRIDGE)
+
 bool file_exists(const char *path);
 void remove_trailing_slashes(char *path);
 int js__has_suffix(const char *str, const char *suffix);

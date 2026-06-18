@@ -1,5 +1,50 @@
 #include "qjs.h"
 
+static uint64_t QJS_PackStaticString(const char *str)
+{
+  return ((uint64_t)(uintptr_t)str << 32) | (uint32_t)(strlen(str) + 1);
+}
+
+uint32_t qjs_abi_version()
+{
+  return QJS_ABI_VERSION;
+}
+
+uint32_t qjs_abi_features()
+{
+  return QJS_ABI_FEATURES;
+}
+
+const char *qjs_engine_name_ptr()
+{
+  return "woqjs/qjs.wasm";
+}
+
+uint32_t qjs_engine_name_len()
+{
+  return strlen(qjs_engine_name_ptr()) + 1;
+}
+
+const char *qjs_engine_version_ptr()
+{
+  return JS_GetVersion();
+}
+
+uint32_t qjs_engine_version_len()
+{
+  return strlen(qjs_engine_version_ptr()) + 1;
+}
+
+uint64_t qjs_engine_name()
+{
+  return QJS_PackStaticString(qjs_engine_name_ptr());
+}
+
+uint64_t qjs_engine_version()
+{
+  return QJS_PackStaticString(qjs_engine_version_ptr());
+}
+
 JSContext *New_QJSContext(JSRuntime *rt)
 {
   JSContext *ctx;
