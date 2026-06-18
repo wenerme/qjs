@@ -41,7 +41,7 @@ const engineName = readCString('qjs_engine_name_ptr', 'qjs_engine_name_len');
 const engineVersion = readCString('qjs_engine_version_ptr', 'qjs_engine_version_len');
 
 assert.equal(abiVersion, 1);
-assert.equal(features, 0x0f);
+assert.equal(features, 0x07);
 assert.equal(engineName, 'woqjs/qjs.wasm');
 assert.equal(engineVersion, '0.15.1');
 

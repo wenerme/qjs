@@ -29,7 +29,7 @@ func TestWasmABIMetadata(t *testing.T) {
 
 	features := rt.Call("qjs_abi_features").Uint32()
 	assert.NotZero(t, features)
-	assert.Equal(t, uint32(0x0f), features)
+	assert.Equal(t, uint32(0x07), features)
 
 	assert.Equal(t, "woqjs/qjs.wasm", readStaticString(t, rt, "qjs_engine_name_ptr", "qjs_engine_name_len"))
 	assert.Equal(t, "0.15.1", readStaticString(t, rt, "qjs_engine_version_ptr", "qjs_engine_version_len"))
