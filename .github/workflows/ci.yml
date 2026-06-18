@@ -22,9 +22,22 @@ jobs:
         with:
           args: --verbose
 
-  test:
+  node-smoke:
+    name: Node ABI smoke
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify qjs.wasm ABI metadata from Node
+        run: npm run test:node
+
+  test:
+    name: Go ${{ matrix.go }} on ${{ matrix.platform }}
+    runs-on: ${{ matrix.platform }}
     strategy:
+      fail-fast: false
       matrix:
         go: ['1.22.x', '1.23.x', '1.24.x', '1.25.x']
         platform: [ubuntu-latest, windows-latest, macos-latest, macos-14]
@@ -41,13 +54,43 @@ jobs:
             ${{ runner.os }}-go-
       - name: Install gotestsum
         run: go install gotest.tools/gotestsum@v1.12.3
-      - name: Test
-        run: gotestsum -f testname -- ./... -race -count=1 -coverprofile=coverage.txt -covermode=atomic
+      - name: Test with coverage and JUnit report
+        shell: bash
+        run: |
+          gotestsum -f testname \
+            --junitfile junit-${{ runner.os }}-go-${{ matrix.go }}.xml \
+            -- \
+            ./... \
+            -race \
+            -count=1 \
+            -coverprofile=coverage-${{ runner.os }}-go-${{ matrix.go }}.txt \
+            -covermode=atomic
+      - name: Coverage summary
+        shell: bash
+        run: |
+          go tool cover -func=coverage-${{ runner.os }}-go-${{ matrix.go }}.txt | tee coverage-summary-${{ runner.os }}-go-${{ matrix.go }}.txt
+          {
+            echo "### Go ${{ matrix.go }} on ${{ matrix.platform }} coverage"
+            echo
+            echo '```text'
+            tail -20 coverage-summary-${{ runner.os }}-go-${{ matrix.go }}.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload test report artifacts
+        uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: test-report-${{ runner.os }}-go-${{ matrix.go }}
+          path: |
+            junit-${{ runner.os }}-go-${{ matrix.go }}.xml
+            coverage-${{ runner.os }}-go-${{ matrix.go }}.txt
+            coverage-summary-${{ runner.os }}-go-${{ matrix.go }}.txt
+          if-no-files-found: error
       - name: Upload coverage reports to Codecov
         if: ${{ matrix.platform == 'ubuntu-latest' && matrix.go == '1.24.x' }}
         uses: codecov/codecov-action@v5.5.1
+        continue-on-error: true
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          file: ./coverage.txt
+          file: coverage-${{ runner.os }}-go-${{ matrix.go }}.txt
           flags: unittests
-          slug: fastschema/qjs
